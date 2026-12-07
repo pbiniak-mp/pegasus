@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <label>Quote PDF Generation</label>
-    <description>Grants the ability to publish a Quote as a PDF to the client. This is the only place the Generate_Quote_PDF custom permission should be granted - keep it off profiles so the assignment list stays the single answer to "who can send a quote out".</description>
+    <description>Grants the ability to publish a Quote as a PDF to the client. The only place Generate_Quote_PDF is granted - keep it off profiles. Who can send a quote out = direct assignments + members of the Pegasus_RSM_Access group.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <customPermissions>
         <enabled>true</enabled>
