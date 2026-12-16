@@ -23,6 +23,11 @@ private class DesignRevisionTriggerTest {
 
 	private static final Integer BULK_REVISION_COUNT = 200;
 
+	private static final String DESIGN_STAGE = 'Design';
+	private static final String DESIGN_OPP_NAME = 'Design Stage Opp';
+	private static final Decimal OPP_MODULE_THICKNESS = 3.25;
+	private static final Integer BULK_DESIGN_OPP_COUNT = 25;
+
 	private static final String CDL_SHARE_TYPE = 'V';
 	private static final String CDL_VISIBILITY = 'AllUsers';
 
@@ -583,6 +588,148 @@ private class DesignRevisionTriggerTest {
 			result.add(cdl.ContentDocumentId);
 		}
 		return result;
+	}
+
+	@IsTest
+	static void testFirstRevision_inDesignStage_isActivated() {
+		Test.startTest();
+		Opportunity opp = buildDesignOpp(DESIGN_OPP_NAME);
+		insert opp;
+		Test.stopTest();
+
+		Design_Revision__c rev = [
+			SELECT Id, Is_Active__c, Module_Thickness_mm__c
+			FROM Design_Revision__c
+			WHERE Opportunity__c = :opp.Id
+		];
+		Assert.isTrue(rev.Is_Active__c, 'The revision created by the flow should be active');
+		Assert.areEqual(OPP_MODULE_THICKNESS, rev.Module_Thickness_mm__c, 'Blank fields should be filled from the Opportunity');
+
+		Opportunity result = [
+			SELECT Design_Revision__c, Active_Revision_Number__c, Module_Thickness_mm__c
+			FROM Opportunity
+			WHERE Id = :opp.Id
+		];
+		Assert.areEqual(rev.Id, result.Design_Revision__c, 'Opportunity should point at the first revision');
+		Assert.areEqual(REV_NUMBER, result.Active_Revision_Number__c, 'Active revision number should be set');
+		Assert.areEqual(OPP_MODULE_THICKNESS, result.Module_Thickness_mm__c, 'Activation should not erase the Opportunity value');
+	}
+
+	@IsTest
+	static void testFirstRevision_onLeadConversion_isActivated() {
+		Lead prospect = new Lead(
+			LastName = 'Conversion Lead',
+			Company = 'Conversion Company',
+			Distributor_Type__c = 'Direct'
+		);
+		insert prospect;
+		Database.LeadConvert conversion = new Database.LeadConvert();
+		conversion.setLeadId(prospect.Id);
+		conversion.setConvertedStatus(
+			[SELECT MasterLabel FROM LeadStatus WHERE IsConverted = true LIMIT 1].MasterLabel
+		);
+
+		Test.startTest();
+		Database.LeadConvertResult converted = Database.convertLead(conversion);
+		Test.stopTest();
+
+		Design_Revision__c rev = [
+			SELECT Id, Is_Active__c
+			FROM Design_Revision__c
+			WHERE Opportunity__c = :converted.getOpportunityId()
+		];
+		Assert.isTrue(rev.Is_Active__c, 'The first revision should be active after Lead conversion');
+		Assert.areEqual(
+			rev.Id,
+			[SELECT Design_Revision__c FROM Opportunity WHERE Id = :converted.getOpportunityId()].Design_Revision__c,
+			'Converted Opportunity should point at the first revision'
+		);
+	}
+
+	@IsTest
+	static void testSecondRevision_staysInactive() {
+		Opportunity opp = buildDesignOpp(DESIGN_OPP_NAME);
+		insert opp;
+		Id firstRevisionId = [SELECT Id FROM Design_Revision__c WHERE Opportunity__c = :opp.Id].Id;
+
+		Test.startTest();
+		Design_Revision__c later = buildRevision(opp.Id, 6.0);
+		insert later;
+		Test.stopTest();
+
+		Assert.isFalse(
+			[SELECT Is_Active__c FROM Design_Revision__c WHERE Id = :later.Id].Is_Active__c,
+			'Later revisions are activated by hand'
+		);
+		Assert.areEqual(
+			firstRevisionId,
+			[SELECT Design_Revision__c FROM Opportunity WHERE Id = :opp.Id].Design_Revision__c,
+			'Opportunity should still point at the first revision'
+		);
+	}
+
+	@IsTest
+	static void testFirstRevision_outsideDesignStage_staysInactive() {
+		Opportunity opp = getOpp();
+
+		Test.startTest();
+		Design_Revision__c rev = buildRevision(opp.Id, 6.0);
+		insert rev;
+		Test.stopTest();
+
+		Assert.isFalse(
+			[SELECT Is_Active__c FROM Design_Revision__c WHERE Id = :rev.Id].Is_Active__c,
+			'Revision of an Opportunity outside Design should not be activated'
+		);
+		Assert.isNull([SELECT Design_Revision__c FROM Opportunity WHERE Id = :opp.Id].Design_Revision__c);
+	}
+
+	@IsTest
+	static void testFirstRevision_sameBatch_activatesOnlyOne() {
+		Opportunity opp = buildDesignOpp(DESIGN_OPP_NAME);
+		insert opp;
+		delete [SELECT Id FROM Design_Revision__c WHERE Opportunity__c = :opp.Id];
+		List<Design_Revision__c> revisions = new List<Design_Revision__c>{
+			buildRevision(opp.Id, 4.0),
+			buildRevision(opp.Id, 8.0)
+		};
+
+		Test.startTest();
+		insert revisions;
+		Test.stopTest();
+
+		Map<Id, Design_Revision__c> result = new Map<Id, Design_Revision__c>(
+			[SELECT Id, Is_Active__c FROM Design_Revision__c WHERE Opportunity__c = :opp.Id]
+		);
+		Assert.isTrue(result.get(revisions[0].Id).Is_Active__c, 'First revision of the batch should be active');
+		Assert.isFalse(result.get(revisions[1].Id).Is_Active__c, 'Only one revision should be active');
+	}
+
+	@IsTest
+	static void testFirstRevision_bulk() {
+		List<Opportunity> opps = new List<Opportunity>();
+		for (Integer i = 0; i < BULK_DESIGN_OPP_COUNT; i++) {
+			opps.add(buildDesignOpp(DESIGN_OPP_NAME + ' ' + i));
+		}
+
+		Test.startTest();
+		insert opps;
+		Test.stopTest();
+
+		Assert.areEqual(
+			BULK_DESIGN_OPP_COUNT,
+			[SELECT COUNT() FROM Opportunity WHERE Id IN :opps AND Design_Revision__c != null],
+			'Every Opportunity should point at its first revision'
+		);
+	}
+
+	private static Opportunity buildDesignOpp(String name) {
+		return new Opportunity(
+			Name = name,
+			StageName = DESIGN_STAGE,
+			CloseDate = Date.today().addDays(OPP_CLOSE_DAYS),
+			Module_Thickness_mm__c = OPP_MODULE_THICKNESS
+		);
 	}
 
 	private static Opportunity getOpp() {

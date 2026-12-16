@@ -7,6 +7,10 @@ public with sharing class DesignRevisionService {
 	private static final String ERR_CREATE_NEW_REVISION = 'Unhandled error during createNewRevision';
 	private static final String ERR_SYNC_OPP_STAGE = 'Failed to sync Opportunity StageName from Design Revision status';
 
+	private static final String OPPORTUNITY_STAGE_DESIGN = 'Design';
+	// Not copied from the Opportunity: it keeps the number in Active_Revision_Number__c.
+	private static final String FIELD_REVISION_NUMBER = 'Revision_Number__c';
+
 	private static final Map<String, String> DR_STATUS_TO_OPP_STAGE = new Map<String, String>{
 		Constants.DESIGN_REVISION_STATUS_QUOTE => Constants.OPPORTUNITY_STAGE_QUOTE,
 		Constants.DESIGN_REVISION_STATUS_CLOSED => Constants.OPPORTUNITY_STAGE_OFFERED
@@ -55,6 +59,44 @@ public with sharing class DesignRevisionService {
 		'UL_3741_compliance__c',
 		'Wind_Speed_mph__c'
 	};
+
+	// The first revision of an Opportunity in the Design stage (normally the one created
+	// by the Create_Design_Revision_On_Design_Stage flow, e.g. on Lead conversion) is
+	// active right away. Later revisions are still activated by hand ("Set as Active").
+	// Blank synced fields are filled from the Opportunity first, so that the activation
+	// cannot erase values the revision was not created with.
+	public static void activateFirstRevision(List<Design_Revision__c> revisions) {
+		Set<Id> oppIds = new Set<Id>();
+		for (Design_Revision__c rev : revisions) {
+			oppIds.add(rev.Opportunity__c);
+		}
+		for (Design_Revision__c existing : DesignRevisionSelector.getRevisionsByOpportunityIds(oppIds)) {
+			oppIds.remove(existing.Opportunity__c);
+		}
+		for (Design_Revision__c rev : revisions) {
+			if (rev.Is_Active__c == true) {
+				oppIds.remove(rev.Opportunity__c);
+			}
+		}
+		if (oppIds.isEmpty()) return;
+
+		Map<Id, Opportunity> oppsAwaitingRevision = new Map<Id, Opportunity>(
+			OpportunitySelector.getSyncedFieldsByIdsAndStage(oppIds, OPPORTUNITY_STAGE_DESIGN)
+		);
+
+		for (Design_Revision__c rev : revisions) {
+			// remove() makes sure only one revision per Opportunity is activated
+			Opportunity opp = oppsAwaitingRevision.remove(rev.Opportunity__c);
+			if (opp == null) continue;
+
+			for (String field : SYNCED_FIELDS) {
+				if (field != FIELD_REVISION_NUMBER && rev.get(field) == null) {
+					rev.put(field, opp.get(field));
+				}
+			}
+			rev.Is_Active__c = true;
+		}
+	}
 
 	public static List<Design_Revision__c> filterActivated(
 		List<Design_Revision__c> newList,
