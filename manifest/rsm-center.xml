@@ -1,27 +1,62 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
-        <members>Pegasus_RSM_Center</members>
+        <members>AccountSelector</members>
+        <members>Constants</members>
+        <members>LeadService</members>
+        <members>LeadTriggerHandlerTest</members>
+        <members>MyDayController</members>
+        <members>MyDayControllerTest</members>
+        <members>MyDaySelector</members>
+        <members>MyDayService</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Lead.Leads_Custom_Compact_Layout</members>
+        <name>CompactLayout</name>
+    </types>
+    <types>
+        <members>Vortac_Sales</members>
         <name>CustomApplication</name>
     </types>
     <types>
         <members>Account.County__c</members>
         <members>Account.Pipedrive_Id__c</members>
-        <members>Activity.Pipedrive_Id__c</members>
         <members>Contact.Pipedrive_Id__c</members>
+        <members>Lead.Market_Segment__c</members>
+        <members>Lead.Unqualified_Details__c</members>
+        <members>Lead.Unqualified_Reason__c</members>
         <name>CustomField</name>
     </types>
     <types>
         <members>JSA_Account_Record_Page</members>
-        <members>Pegasus_RSM_Center_UtilityBar</members>
+        <members>JSA_Lead_Record_Page</members>
         <members>RSM_Home</members>
         <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>Lead_Unqualified_Details</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Lead-JSA Lead Layout</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>myDay</members>
+        <name>LightningComponentBundle</name>
     </types>
     <types>
         <members>Account.RSM_My_Accounts</members>
         <members>Account.RSM_My_Accounts_No_Activity_30_Days</members>
         <members>Account.RSM_My_Next_Steps</members>
         <members>Contact.RSM_My_Contacts</members>
+        <members>Lead.AllOpenLeads</members>
+        <members>Lead.My_Leads</members>
+        <members>Lead.Queue_Unassigned_Leads</members>
+        <members>Lead.TodaysLeads</members>
+        <members>Lead.Unassigned_Leads_Lead</members>
+        <members>Lead.Unqualified_Leads</members>
         <name>ListView</name>
     </types>
     <types>
@@ -30,6 +65,7 @@
     </types>
     <types>
         <members>Admin</members>
+        <members>Pegasus Designer</members>
         <members>Pegasus RSM</members>
         <name>Profile</name>
     </types>

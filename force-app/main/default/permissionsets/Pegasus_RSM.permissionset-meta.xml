@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <applicationVisibilities>
-        <application>Pegasus_RSM_Center</application>
-        <visible>true</visible>
-    </applicationVisibilities>
-    <applicationVisibilities>
         <application>Vortac_Sales</application>
         <visible>true</visible>
     </applicationVisibilities>
@@ -26,6 +22,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>EmailActivityListController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>MyDayController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -1071,11 +1071,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
-        <field>Event.Pipedrive_Id__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>true</editable>
         <field>Event.Task_Category__c</field>
         <readable>true</readable>
@@ -1292,6 +1287,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
+        <field>Lead.Market_Segment__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
         <field>Lead.Maximum_System_Weight_Limit_lbs__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1473,6 +1473,16 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>Lead.UL_3741_compliance__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.Unqualified_Details__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Lead.Unqualified_Reason__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -2696,11 +2706,6 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
-        <field>Task.Pipedrive_Id__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>true</editable>
         <field>Task.Task_Category__c</field>
         <readable>true</readable>
@@ -2896,11 +2901,11 @@
     </tabSettings>
     <tabSettings>
         <tab>Inventory_Location__c</tab>
-        <visibility>Visible</visibility>
+        <visibility>Available</visibility>
     </tabSettings>
     <tabSettings>
         <tab>Warehouse_Location__c</tab>
-        <visibility>Visible</visibility>
+        <visibility>Available</visibility>
     </tabSettings>
     <tabSettings>
         <tab>standard-Account</tab>
@@ -2920,7 +2925,7 @@
     </tabSettings>
     <tabSettings>
         <tab>standard-Product2</tab>
-        <visibility>Visible</visibility>
+        <visibility>Available</visibility>
     </tabSettings>
     <tabSettings>
         <tab>standard-Quote</tab>
