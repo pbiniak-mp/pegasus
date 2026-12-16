@@ -8,9 +8,6 @@
     <columns>Market_Segment__c</columns>
     <columns>LEAD.STATUS</columns>
     <columns>LEAD.LEAD_SOURCE</columns>
-    <columns>ACTION_CADENCE</columns>
-    <columns>ACTION_CADENCE_ASSIGNEE</columns>
-    <columns>ACTION_CADENCE_STATE</columns>
     <filterScope>Mine</filterScope>
     <filters>
         <field>LEAD.STATUS</field>
