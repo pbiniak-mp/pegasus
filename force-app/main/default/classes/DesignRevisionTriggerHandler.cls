@@ -1,6 +1,7 @@
 public with sharing class DesignRevisionTriggerHandler extends TriggerHandler {
 
 	public override void beforeInsert() {
+		DesignRevisionService.activateFirstRevision(Trigger.new);
 		DesignRevisionService.buildNames(Trigger.new, null);
 		DesignRevisionService.stampClosedDate(Trigger.new, null);
 	}
