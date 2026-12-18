@@ -222,16 +222,42 @@ public with sharing class DesignRevisionService {
 			revisionDocIds.add(cdl.ContentDocumentId);
 		}
 
+		Map<Id, Id> activeRevIdToOppId = new Map<Id, Id>();
+		for (Id oppId : oppIdToActiveRevision.keySet()) {
+			activeRevIdToOppId.put(oppIdToActiveRevision.get(oppId).Id, oppId);
+		}
+
+		// Documents the new active revision wants on each Opportunity.
+		Map<Id, Set<Id>> activeDocIdsByOpp = new Map<Id, Set<Id>>();
+		for (ContentDocumentLink cdl : revisionCDLs) {
+			if (activeRevisionIds.contains(cdl.LinkedEntityId)) {
+				Id oppId = activeRevIdToOppId.get(cdl.LinkedEntityId);
+				if (!activeDocIdsByOpp.containsKey(oppId)) {
+					activeDocIdsByOpp.put(oppId, new Set<Id>());
+				}
+				activeDocIdsByOpp.get(oppId).add(cdl.ContentDocumentId);
+			}
+		}
+
+		// Delta only: drop Opportunity links of revision files that no longer belong
+		// to the active revision, keep (do not delete and recreate) the ones that do.
 		List<ContentDocumentLink> oppCDLs = ContentDocumentLinkSelector.getByLinkedEntityIds(oppIds);
 		List<ContentDocumentLink> toDelete = new List<ContentDocumentLink>();
+		Set<String> alreadyLinked = new Set<String>();
 		for (ContentDocumentLink cdl : oppCDLs) {
-			if (revisionDocIds.contains(cdl.ContentDocumentId)) {
+			if (!revisionDocIds.contains(cdl.ContentDocumentId)) {
+				continue;
+			}
+			Set<Id> keepDocIds = activeDocIdsByOpp.get(cdl.LinkedEntityId);
+			if (keepDocIds != null && keepDocIds.contains(cdl.ContentDocumentId)) {
+				alreadyLinked.add(cdl.LinkedEntityId + '|' + cdl.ContentDocumentId);
+			} else {
 				toDelete.add(cdl);
 			}
 		}
 		if (!toDelete.isEmpty()) {
 			try {
-				delete toDelete;
+				new FileLinkWriter().deleteLinks(toDelete);
 			} catch (Exception e) {
 				BoltErrorLogger.logError(
 					CLASS_NAME,
@@ -247,27 +273,27 @@ public with sharing class DesignRevisionService {
 			}
 		}
 
-		Map<Id, Id> activeRevIdToOppId = new Map<Id, Id>();
-		for (Id oppId : oppIdToActiveRevision.keySet()) {
-			activeRevIdToOppId.put(oppIdToActiveRevision.get(oppId).Id, oppId);
-		}
-
 		List<ContentDocumentLink> toInsert = new List<ContentDocumentLink>();
 		for (ContentDocumentLink cdl : revisionCDLs) {
-			if (activeRevisionIds.contains(cdl.LinkedEntityId)) {
-				toInsert.add(
-					new ContentDocumentLink(
-						ContentDocumentId = cdl.ContentDocumentId,
-						LinkedEntityId = activeRevIdToOppId.get(cdl.LinkedEntityId),
-						ShareType = cdl.ShareType,
-						Visibility = cdl.Visibility
-					)
-				);
+			if (!activeRevisionIds.contains(cdl.LinkedEntityId)) {
+				continue;
 			}
+			Id oppId = activeRevIdToOppId.get(cdl.LinkedEntityId);
+			if (alreadyLinked.contains(oppId + '|' + cdl.ContentDocumentId)) {
+				continue;
+			}
+			toInsert.add(
+				new ContentDocumentLink(
+					ContentDocumentId = cdl.ContentDocumentId,
+					LinkedEntityId = oppId,
+					ShareType = cdl.ShareType,
+					Visibility = cdl.Visibility
+				)
+			);
 		}
 		if (!toInsert.isEmpty()) {
 			try {
-				insert toInsert;
+				new FileLinkWriter().insertLinks(toInsert);
 			} catch (Exception e) {
 				BoltErrorLogger.logError(
 					CLASS_NAME,
@@ -281,6 +307,21 @@ public with sharing class DesignRevisionService {
 				);
 				throw e;
 			}
+		}
+	}
+
+	// Removing a ContentDocumentLink requires owning the file, being its collaborator or
+	// Modify All Data. Designers activate revisions whose files were uploaded by someone
+	// else, so the plain user-mode delete failed with INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY.
+	// Mirroring files between a revision and its Opportunity is a system housekeeping step,
+	// not a user action, so it runs in system mode. Only this class touches these links.
+	private without sharing class FileLinkWriter {
+		public void deleteLinks(List<ContentDocumentLink> links) {
+			delete links;
+		}
+
+		public void insertLinks(List<ContentDocumentLink> links) {
+			insert links;
 		}
 	}
 
