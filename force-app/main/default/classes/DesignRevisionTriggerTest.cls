@@ -206,6 +206,14 @@ private class DesignRevisionTriggerTest {
 		Assert.isTrue(getLinkedDocIds(opp.Id).contains(cv1.ContentDocumentId), 'Setup: rev1 file should be on the Opportunity');
 
 		User designer = createDesigner();
+		// Opportunity is Public Read Only; in the org Designers get Edit through a sharing rule.
+		// A freshly inserted test user is not yet in that group, so grant the same access explicitly.
+		insert new OpportunityShare(
+			OpportunityId = opp.Id,
+			UserOrGroupId = designer.Id,
+			OpportunityAccessLevel = 'Edit',
+			RowCause = 'Manual'
+		);
 		Exception caught;
 		Test.startTest();
 		System.runAs(designer) {
