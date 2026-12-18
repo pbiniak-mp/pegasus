@@ -192,6 +192,68 @@ private class DesignRevisionTriggerTest {
 	}
 
 	@IsTest
+	static void testReactivation_byNonOwnerDesigner_replacesFilesWithoutAccessError() {
+		Opportunity opp = getOpp();
+		Design_Revision__c rev1 = buildRevision(opp.Id, 4.0);
+		Design_Revision__c rev2 = buildRevision(opp.Id, 8.0);
+		insert new List<Design_Revision__c>{ rev1, rev2 };
+
+		// File owned by the running (admin) user, mirrored to the Opportunity by activating rev1.
+		ContentVersion cv1 = insertFile('Rev1 Drawing');
+		linkFileToRecord(cv1.ContentDocumentId, rev1.Id);
+		rev1.Is_Active__c = true;
+		update rev1;
+		Assert.isTrue(getLinkedDocIds(opp.Id).contains(cv1.ContentDocumentId), 'Setup: rev1 file should be on the Opportunity');
+
+		User designer = createDesigner();
+		Exception caught;
+		Test.startTest();
+		System.runAs(designer) {
+			try {
+				Design_Revision__c toActivate = new Design_Revision__c(Id = rev2.Id, Is_Active__c = true);
+				update toActivate;
+			} catch (Exception e) {
+				caught = e;
+			}
+		}
+		Test.stopTest();
+
+		Assert.isNull(caught, 'A designer who does not own the file must be able to activate a revision: ' + caught);
+		Assert.isFalse(getLinkedDocIds(opp.Id).contains(cv1.ContentDocumentId), 'Rev1 file should be removed from Opportunity');
+	}
+
+	@IsTest
+	static void testReactivation_fileSharedByBothRevisions_staysLinked() {
+		Opportunity opp = getOpp();
+		Design_Revision__c rev1 = buildRevision(opp.Id, 4.0);
+		Design_Revision__c rev2 = buildRevision(opp.Id, 8.0);
+		insert new List<Design_Revision__c>{ rev1, rev2 };
+
+		ContentVersion shared = insertFile('Shared Drawing');
+		ContentVersion onlyRev1 = insertFile('Only Rev1');
+		linkFileToRecord(shared.ContentDocumentId, rev1.Id);
+		linkFileToRecord(shared.ContentDocumentId, rev2.Id);
+		linkFileToRecord(onlyRev1.ContentDocumentId, rev1.Id);
+
+		rev1.Is_Active__c = true;
+		update rev1;
+
+		Test.startTest();
+		rev2.Is_Active__c = true;
+		update rev2;
+		Test.stopTest();
+
+		Set<Id> oppDocIds = getLinkedDocIds(opp.Id);
+		Assert.isTrue(oppDocIds.contains(shared.ContentDocumentId), 'File shared with the new active revision should stay on the Opportunity');
+		Assert.isFalse(oppDocIds.contains(onlyRev1.ContentDocumentId), 'File only on the old revision should be removed');
+		Assert.areEqual(
+			1,
+			[SELECT COUNT() FROM ContentDocumentLink WHERE LinkedEntityId = :opp.Id AND ContentDocumentId = :shared.ContentDocumentId],
+			'Shared file must be linked exactly once'
+		);
+	}
+
+	@IsTest
 	static void testActivation_onInsert_withIsActiveTrue() {
 		Opportunity opp = getOpp();
 
@@ -746,6 +808,28 @@ private class DesignRevisionTriggerTest {
 			Revision_Reason__c = REV_REASON,
 			Revision_Number__c = REV_NUMBER
 		);
+	}
+
+	private static User createDesigner() {
+		Profile designerProfile = [SELECT Id FROM Profile WHERE Name = 'Pegasus Designer' LIMIT 1];
+		String uniqueKey = 'dsgn' + String.valueOf(Math.abs(Crypto.getRandomInteger()));
+		User designer = new User(
+			FirstName = 'Test',
+			LastName = 'Designer',
+			Alias = uniqueKey.left(8),
+			Email = uniqueKey + '@example.com',
+			Username = uniqueKey + '@example.com.designer',
+			ProfileId = designerProfile.Id,
+			TimeZoneSidKey = 'America/New_York',
+			LocaleSidKey = 'en_US',
+			EmailEncodingKey = 'UTF-8',
+			LanguageLocaleKey = 'en_US'
+		);
+		// Setup object DML next to non-setup DML in one transaction needs a runAs wrapper.
+		System.runAs(new User(Id = UserInfo.getUserId())) {
+			insert designer;
+		}
+		return designer;
 	}
 
 	private static ContentVersion insertFile(String title) {
