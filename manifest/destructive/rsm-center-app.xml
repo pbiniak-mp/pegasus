@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- UAT only: removes the separate Pegasus RSM Center app (RSMs now use the Pegasus Solar app with RSM_Home).
+     Use as post-destructive changes with manifest/rsm-center.xml, so the RSM profile default app is switched first.
+     PROD never had this app: do not run there. -->
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>Pegasus_RSM_Center</members>
+        <name>CustomApplication</name>
+    </types>
+    <types>
+        <members>Pegasus_RSM_Center_UtilityBar</members>
+        <name>FlexiPage</name>
+    </types>
+    <version>67.0</version>
+</Package>

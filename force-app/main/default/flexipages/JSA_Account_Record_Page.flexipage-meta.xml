@@ -15,6 +15,9 @@
                         <valueListItems>
                             <value>ChangeOwnerOne</value>
                         </valueListItems>
+                        <valueListItems>
+                            <value>Delete</value>
+                        </valueListItems>
                     </valueList>
                 </componentInstanceProperties>
                 <componentInstanceProperties>
@@ -165,6 +168,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.Region__c</fieldItem>
                 <identifier>RecordRegion_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>none</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.County__c</fieldItem>
+                <identifier>RecordCounty_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <itemInstances>
@@ -769,6 +782,16 @@
                 </fieldInstanceProperties>
                 <fieldItem>Record.External_Id__c</fieldItem>
                 <identifier>RecordExternal_Id_cField</identifier>
+            </fieldInstance>
+        </itemInstances>
+        <itemInstances>
+            <fieldInstance>
+                <fieldInstanceProperties>
+                    <name>uiBehavior</name>
+                    <value>readonly</value>
+                </fieldInstanceProperties>
+                <fieldItem>Record.Pipedrive_Id__c</fieldItem>
+                <identifier>RecordPipedrive_Id_cField</identifier>
             </fieldInstance>
         </itemInstances>
         <name>Facet-81bad9a3-9e14-45eb-8609-7dd8401f29d2</name>

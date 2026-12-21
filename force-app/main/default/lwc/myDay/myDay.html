@@ -1,0 +1,310 @@
+<template>
+	<article class="slds-card day">
+		<header class="day__header">
+			<div class="day__heading">
+				<p class="day__date">{todayLabel}</p>
+				<h2 class="day__greeting">{greeting}</h2>
+			</div>
+			<div class="day__header-side">
+				<ul class="day__chips" aria-label="Summary">
+					<template for:each={summary} for:item="chip">
+						<li key={chip.key} class={chip.className}>
+							{chip.label}
+						</li>
+					</template>
+				</ul>
+				<lightning-button-icon
+					icon-name="utility:refresh"
+					variant="bare"
+					size="small"
+					alternative-text="Refresh"
+					title="Refresh"
+					onclick={handleRefresh}
+				></lightning-button-icon>
+			</div>
+		</header>
+
+		<div class="day__body slds-is-relative">
+			<template lwc:if={showSpinner}>
+				<lightning-spinner
+					alternative-text="Loading"
+					size="small"
+				></lightning-spinner>
+			</template>
+
+			<template lwc:if={error}>
+				<div class="day__error" role="alert">{error}</div>
+			</template>
+
+			<template lwc:elseif={data}>
+				<div class="day__columns">
+					<!-- Schedule -->
+					<section class="day__column" aria-label="Today's schedule">
+						<div class="day__section-title">
+							<span>Schedule</span>
+							<button
+								class="day__link"
+								onclick={handleOpenCalendar}
+							>
+								Calendar
+							</button>
+						</div>
+						<template lwc:if={hasSchedule}>
+							<ol class="day__timeline">
+								<template for:each={schedule} for:item="item">
+									<li key={item.key} class={item.className}>
+										<div class="day__time">
+											<span class="day__time-start"
+												>{item.startLabel}</span
+											>
+											<span class="day__time-end"
+												>{item.endLabel}</span
+											>
+										</div>
+										<div
+											class="day__rail"
+											aria-hidden="true"
+										>
+											<span class="day__dot"></span>
+										</div>
+										<div class="day__event-body">
+											<a
+												href="#"
+												class="day__title"
+												data-id={item.id}
+												onclick={handleOpen}
+												>{item.subject}</a
+											>
+											<template lwc:if={item.isNow}>
+												<span class="day__now"
+													>Now</span
+												>
+											</template>
+											<div class="day__meta">
+												<lightning-icon
+													icon-name={item.icon}
+													size="xx-small"
+													class="day__meta-icon"
+												></lightning-icon>
+												<template
+													lwc:if={item.accountId}
+												>
+													<a
+														href="#"
+														class="day__context"
+														data-id={item.accountId}
+														onclick={handleOpen}
+														>{item.context}</a
+													>
+												</template>
+											</div>
+											<template lwc:if={item.location}>
+												<div
+													class="day__meta day__meta_muted"
+												>
+													<lightning-icon
+														icon-name="utility:location"
+														size="xx-small"
+														class="day__meta-icon"
+													></lightning-icon>
+													<span>{item.location}</span>
+												</div>
+											</template>
+										</div>
+									</li>
+								</template>
+							</ol>
+						</template>
+						<template lwc:else>
+							<p class="day__empty">No meetings today.</p>
+						</template>
+					</section>
+
+					<!-- To do -->
+					<section class="day__column" aria-label="To do">
+						<div class="day__section-title">
+							<span>To do</span>
+							<button class="day__link" onclick={handleOpenTasks}>
+								All tasks
+							</button>
+						</div>
+
+						<template lwc:if={hasOverdue}>
+							<p class="day__group day__group_alert">Overdue</p>
+							<ul class="day__tasks">
+								<template
+									for:each={overdueTasks}
+									for:item="item"
+								>
+									<li key={item.key} class={item.className}>
+										<button
+											class="day__check"
+											data-id={item.id}
+											onclick={handleComplete}
+											disabled={item.isCompleting}
+											title={item.checkLabel}
+											aria-label={item.checkLabel}
+										>
+											<lightning-icon
+												icon-name="utility:check"
+												size="xx-small"
+												class="day__check-icon"
+											></lightning-icon>
+										</button>
+										<div class="day__task-body">
+											<a
+												href="#"
+												class="day__title"
+												data-id={item.id}
+												onclick={handleOpen}
+												>{item.subject}</a
+											>
+											<div class="day__meta">
+												<span class="day__due"
+													>{item.dueLabel}</span
+												>
+												<template
+													lwc:if={item.accountId}
+												>
+													<a
+														href="#"
+														class="day__context"
+														data-id={item.accountId}
+														onclick={handleOpen}
+														>{item.context}</a
+													>
+												</template>
+											</div>
+										</div>
+										<template lwc:if={item.highPriority}>
+											<span
+												class="day__flag"
+												title="High priority"
+											></span>
+										</template>
+									</li>
+								</template>
+							</ul>
+						</template>
+
+						<template lwc:if={hasTodayTasks}>
+							<p class="day__group">Today</p>
+							<ul class="day__tasks">
+								<template for:each={todayTasks} for:item="item">
+									<li key={item.key} class={item.className}>
+										<button
+											class="day__check"
+											data-id={item.id}
+											onclick={handleComplete}
+											disabled={item.isCompleting}
+											title={item.checkLabel}
+											aria-label={item.checkLabel}
+										>
+											<lightning-icon
+												icon-name="utility:check"
+												size="xx-small"
+												class="day__check-icon"
+											></lightning-icon>
+										</button>
+										<div class="day__task-body">
+											<a
+												href="#"
+												class="day__title"
+												data-id={item.id}
+												onclick={handleOpen}
+												>{item.subject}</a
+											>
+											<div class="day__meta">
+												<lightning-icon
+													icon-name={item.icon}
+													size="xx-small"
+													class="day__meta-icon"
+												></lightning-icon>
+												<template
+													lwc:if={item.accountId}
+												>
+													<a
+														href="#"
+														class="day__context"
+														data-id={item.accountId}
+														onclick={handleOpen}
+														>{item.context}</a
+													>
+												</template>
+											</div>
+										</div>
+										<template lwc:if={item.highPriority}>
+											<span
+												class="day__flag"
+												title="High priority"
+											></span>
+										</template>
+									</li>
+								</template>
+							</ul>
+						</template>
+
+						<template lwc:if={hasNoTasks}>
+							<p class="day__empty">Nothing due today.</p>
+						</template>
+					</section>
+				</div>
+
+				<!-- Coming up -->
+				<template lwc:if={hasComingUp}>
+					<section class="day__coming" aria-label="Coming up">
+						<div class="day__section-title">
+							<span>Coming up</span>
+							<template lwc:if={showComingUpToggle}>
+								<button
+									class="day__link"
+									onclick={handleToggleComingUp}
+								>
+									{comingUpToggleLabel}
+								</button>
+							</template>
+						</div>
+						<template for:each={comingUpGroups} for:item="group">
+							<div key={group.label} class="day__coming-group">
+								<p class="day__group">{group.label}</p>
+								<ul class="day__coming-list">
+									<template
+										for:each={group.items}
+										for:item="item"
+									>
+										<li
+											key={item.key}
+											class="day__coming-row"
+										>
+											<span class="day__when"
+												>{item.when}</span
+											>
+											<lightning-icon
+												icon-name={item.icon}
+												size="xx-small"
+												class="day__meta-icon"
+											></lightning-icon>
+											<a
+												href="#"
+												class="day__coming-title"
+												data-id={item.id}
+												onclick={handleOpen}
+												>{item.subject}</a
+											>
+											<template lwc:if={item.accountName}>
+												<span
+													class="day__coming-context"
+													>{item.accountName}</span
+												>
+											</template>
+										</li>
+									</template>
+								</ul>
+							</div>
+						</template>
+					</section>
+				</template>
+			</template>
+		</div>
+	</article>
+</template>
