@@ -3,12 +3,18 @@
     <fullName>Queue_Unassigned_Leads</fullName>
     <columns>FULL_NAME</columns>
     <columns>LEAD.COMPANY</columns>
+    <columns>Market_Segment__c</columns>
     <columns>LEAD.STATUS</columns>
     <columns>LEAD.UNREAD</columns>
     <columns>Time_In_Queue_Hours__c</columns>
     <columns>LEAD.CREATED_DATE</columns>
     <columns>CORE.USERS.ALIAS</columns>
     <filterScope>Queue</filterScope>
+    <filters>
+        <field>LEAD.STATUS</field>
+        <operation>notEqual</operation>
+        <value>Unqualified</value>
+    </filters>
     <label>Queue - Unassigned Leads</label>
     <queue>Unassigned_Leads</queue>
 </ListView>

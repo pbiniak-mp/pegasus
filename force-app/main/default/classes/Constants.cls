@@ -242,4 +242,15 @@ public class Constants {
 	public static final String INTAKE_ERR_UPLOAD_FAILED = 'The file could not be uploaded. Please try again.';
 	public static final String INTAKE_ERR_FILE_REQUIRED = 'Please upload {0}.';
 	public static final String INTAKE_ERR_FILE_DUPLICATE = 'The same file was selected more than once.';
+
+	// RSM My Day (home page agenda)
+	public static final Integer MY_DAY_DEFAULT_DAYS_AHEAD = 3;
+	public static final Integer MY_DAY_MAX_DAYS_AHEAD = 14;
+	public static final Integer MY_DAY_ROW_LIMIT = 200;
+	public static final String MY_DAY_KIND_EVENT = 'event';
+	public static final String MY_DAY_KIND_TASK = 'task';
+	public static final String MY_DAY_PRIORITY_HIGH = 'High';
+	public static final String MY_DAY_TASK_UNAVAILABLE = 'This task is not yours, is already completed or was deleted. Refresh the list.';
+	public static final String MY_DAY_LOAD_ERROR = 'Unable to load My Day: ';
+	public static final String MY_DAY_COMPLETE_ERROR = 'Unable to complete the task: ';
 }

@@ -31,8 +31,8 @@
     "ApexClass:Constants": {
       "tests": ["AccountTodoControllerTest"],
       "coveragePercent": 100,
-      "coveredLines": 50,
-      "totalLines": 50
+      "coveredLines": 53,
+      "totalLines": 53
     },
     "ApexClass:ContactSelector": {
       "tests": ["QuotePDFControllerTest"],
@@ -193,6 +193,24 @@
       "coveragePercent": 100,
       "coveredLines": 30,
       "totalLines": 30
+    },
+    "ApexClass:MyDayController": {
+      "tests": ["MyDayControllerTest"],
+      "coveragePercent": 86,
+      "coveredLines": 13,
+      "totalLines": 15
+    },
+    "ApexClass:MyDaySelector": {
+      "tests": ["MyDayControllerTest"],
+      "coveragePercent": 100,
+      "coveredLines": 17,
+      "totalLines": 17
+    },
+    "ApexClass:MyDayService": {
+      "tests": ["MyDayControllerTest"],
+      "coveragePercent": 100,
+      "coveredLines": 86,
+      "totalLines": 86
     },
     "ApexClass:NetSuiteInventoryApi": {
       "tests": ["NetSuiteInventoryApiTest"],
