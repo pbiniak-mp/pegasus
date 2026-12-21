@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Unqualified_Reason__c</fullName>
+    <description>Why the lead was set to Status = Unqualified. Asked by the screen flow Lead_Unqualified_Details when the status changes. Unqualified leads are kept (not deleted) and hidden from the working lead list views; report on them to see demand we could not serve (e.g. No Product Fit).</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Why we are not pursuing this lead. Pick No Product Fit when the customer asked for something our products cannot do, and describe it in Unqualified Details.</inlineHelpText>
+    <label>Unqualified Reason</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>No Product Fit</fullName>
+                <default>false</default>
+                <label>No Product Fit</label>
+            </value>
+            <value>
+                <fullName>Not Interested</fullName>
+                <default>false</default>
+                <label>Not Interested</label>
+            </value>
+            <value>
+                <fullName>No Response</fullName>
+                <default>false</default>
+                <label>No Response</label>
+            </value>
+            <value>
+                <fullName>Duplicate</fullName>
+                <default>false</default>
+                <label>Duplicate</label>
+            </value>
+            <value>
+                <fullName>Spam or Test</fullName>
+                <default>false</default>
+                <label>Spam or Test</label>
+            </value>
+            <value>
+                <fullName>Other</fullName>
+                <default>false</default>
+                <label>Other</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

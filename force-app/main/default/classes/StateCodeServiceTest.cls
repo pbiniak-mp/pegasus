@@ -13,6 +13,7 @@ private class StateCodeServiceTest {
 	static void getCode_mapsUsStatesCanadianProvincesAndHandlesUnknowns() {
 		Assert.areEqual('AZ', StateCodeService.getCode('Arizona'));
 		Assert.areEqual('DC', StateCodeService.getCode('District of Columbia'));
+		Assert.areEqual('PR', StateCodeService.getCode('Puerto Rico'), 'Puerto Rico is a US state code in the org address settings');
 		Assert.areEqual('ON', StateCodeService.getCode('Ontario'));
 		Assert.areEqual('QC', StateCodeService.getCode('Quebec'));
 		Assert.areEqual('CA', StateCodeService.getCode('  california  '), 'Lookup should be case-insensitive and trimmed');

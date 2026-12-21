@@ -1,7 +1,8 @@
 public with sharing class LeadService {
 
 	private static final String CLASS_NAME = 'LeadService';
-	private static final String ERR_HANDLE_CONVERTED = 'Failed to process address propagation for converted Leads';
+	private static final String ERR_HANDLE_CONVERTED = 'Failed to process converted Leads';
+	private static final String MULTI_SELECT_SEPARATOR = ';';
 
 	public static void handleConvertedLeads(List<Lead> newList, Map<Id, Lead> oldMap) {
 		if (newList == null || newList.isEmpty() || oldMap == null) return;
@@ -10,7 +11,7 @@ public with sharing class LeadService {
 		for (Lead l : newList) {
 			Lead oldLead = oldMap.get(l.Id);
 			if (oldLead == null) continue;
-			if (l.IsConverted && !oldLead.IsConverted && l.ConvertedOpportunityId != null) {
+			if (l.IsConverted && !oldLead.IsConverted) {
 				justConverted.add(l);
 			}
 		}
@@ -18,7 +19,7 @@ public with sharing class LeadService {
 		if (justConverted.isEmpty()) return;
 
 		try {
-			propagateAddress(justConverted);
+			processConversions(justConverted);
 		} catch (Exception e) {
 			BoltErrorLogger.logError(
 				CLASS_NAME,
@@ -34,7 +35,13 @@ public with sharing class LeadService {
 		}
 	}
 
-	private static void propagateAddress(List<Lead> justConverted) {
+	// For every converted Lead:
+	// - with an Opportunity: copy the Lead address to the Opportunity project address and,
+	//   when the Account was created by this conversion, clear its billing address;
+	// - with a Market Segment: add it to Account.Market_Segment__c (multi-select),
+	//   keeping the segments the Account already has.
+	// Updates to the same Account are merged so each Account is updated once.
+	private static void processConversions(List<Lead> justConverted) {
 		Set<Id> accountIds = new Set<Id>();
 		for (Lead l : justConverted) {
 			if (l.ConvertedAccountId != null) accountIds.add(l.ConvertedAccountId);
@@ -45,25 +52,57 @@ public with sharing class LeadService {
 			: new Map<Id, Account>(AccountSelector.getAccountsByIds(accountIds));
 
 		List<Opportunity> opportunityUpdates = new List<Opportunity>();
-		List<Account> accountUpdates = new List<Account>();
+		Map<Id, Account> accountUpdates = new Map<Id, Account>();
 
 		for (Lead l : justConverted) {
-			opportunityUpdates.add(buildOpportunityAddressUpdate(l));
+			Account convertedAccount = l.ConvertedAccountId == null ? null : accountsById.get(l.ConvertedAccountId);
 
-			if (l.ConvertedAccountId == null) continue;
-			Account convertedAccount = accountsById.get(l.ConvertedAccountId);
-			if (convertedAccount == null) continue;
-			if (isNewlyCreatedAccount(convertedAccount)) {
-				accountUpdates.add(buildAccountResetForNewConversion(convertedAccount.Id));
+			if (l.ConvertedOpportunityId != null) {
+				opportunityUpdates.add(buildOpportunityAddressUpdate(l));
+				if (convertedAccount != null && isNewlyCreatedAccount(convertedAccount)) {
+					applyNewConversionReset(getAccountUpdate(accountUpdates, convertedAccount.Id));
+				}
+			}
+
+			if (convertedAccount != null && String.isNotBlank(l.Market_Segment__c)) {
+				Account accountUpdate = accountUpdates.get(convertedAccount.Id);
+				String currentSegments = accountUpdate != null && accountUpdate.Market_Segment__c != null
+					? accountUpdate.Market_Segment__c
+					: convertedAccount.Market_Segment__c;
+				String mergedSegments = addSegment(currentSegments, l.Market_Segment__c);
+				if (mergedSegments != currentSegments) {
+					getAccountUpdate(accountUpdates, convertedAccount.Id).Market_Segment__c = mergedSegments;
+				}
 			}
 		}
 
 		if (!accountUpdates.isEmpty()) {
-			update accountUpdates;
+			update accountUpdates.values();
 		}
 		if (!opportunityUpdates.isEmpty()) {
 			update opportunityUpdates;
 		}
+	}
+
+	private static Account getAccountUpdate(Map<Id, Account> accountUpdates, Id accountId) {
+		Account accountUpdate = accountUpdates.get(accountId);
+		if (accountUpdate == null) {
+			accountUpdate = new Account(Id = accountId);
+			accountUpdates.put(accountId, accountUpdate);
+		}
+		return accountUpdate;
+	}
+
+	// Returns the multi-select value with the segment added, or the unchanged value
+	// when the segment is already selected.
+	@TestVisible
+	private static String addSegment(String currentSegments, String segment) {
+		if (String.isBlank(segment)) return currentSegments;
+		if (String.isBlank(currentSegments)) return segment;
+		List<String> selected = currentSegments.split(MULTI_SELECT_SEPARATOR);
+		if (selected.contains(segment)) return currentSegments;
+		selected.add(segment);
+		return String.join(selected, MULTI_SELECT_SEPARATOR);
 	}
 
 	private static Opportunity buildOpportunityAddressUpdate(Lead l) {
@@ -78,18 +117,15 @@ public with sharing class LeadService {
 		);
 	}
 
-	private static Account buildAccountResetForNewConversion(Id accountId) {
-		return new Account(
-			Id = accountId,
-			Created_From_Lead_Conversion__c = true,
-			BillingStreet = null,
-			BillingCity = null,
-			BillingState = null,
-			BillingPostalCode = null,
-			BillingCountry = null,
-			BillingLatitude = null,
-			BillingLongitude = null
-		);
+	private static void applyNewConversionReset(Account accountUpdate) {
+		accountUpdate.Created_From_Lead_Conversion__c = true;
+		accountUpdate.BillingStreet = null;
+		accountUpdate.BillingCity = null;
+		accountUpdate.BillingState = null;
+		accountUpdate.BillingPostalCode = null;
+		accountUpdate.BillingCountry = null;
+		accountUpdate.BillingLatitude = null;
+		accountUpdate.BillingLongitude = null;
 	}
 
 	// Account is "newly created during this Lead conversion" if its CreatedDate

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>65.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>My Day</masterLabel>
+    <description>Today's meetings and to dos of the running user in one card: schedule with a now marker, overdue and today's tasks with one-click complete, and the next days.</description>
+    <targets>
+        <target>lightning__HomePage</target>
+        <target>lightning__AppPage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__HomePage">
+            <property name="daysAhead" type="Integer" label="Days ahead" description="How many days after today to show under Coming up (0-14)." default="3" min="0" max="14"/>
+        </targetConfig>
+        <targetConfig targets="lightning__AppPage">
+            <property name="daysAhead" type="Integer" label="Days ahead" description="How many days after today to show under Coming up (0-14)." default="3" min="0" max="14"/>
+            <supportedFormFactors>
+                <supportedFormFactor type="Large"/>
+                <supportedFormFactor type="Small"/>
+            </supportedFormFactors>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>
