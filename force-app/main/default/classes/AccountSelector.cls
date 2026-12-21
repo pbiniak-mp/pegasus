@@ -12,7 +12,8 @@ public inherited sharing class AccountSelector {
 				BillingCountry,
 				BillingLatitude,
 				BillingLongitude,
-				Created_From_Lead_Conversion__c
+				Created_From_Lead_Conversion__c,
+				Market_Segment__c
 			FROM Account
 			WHERE Id IN :ids
 		];

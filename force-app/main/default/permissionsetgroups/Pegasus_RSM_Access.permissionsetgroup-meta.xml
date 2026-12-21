@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Everything an RSM or NSM needs in one assignment: Pegasus_RSM (data access), Claude_MCP_Connector_Access, Outbound_Integration_Callout_Access (Glide callouts) and Quote_PDF_Generation (send Quotes).</description>
+    <label>Pegasus RSM Access</label>
+    <permissionSets>Claude_MCP_Connector_Access</permissionSets>
+    <permissionSets>Outbound_Integration_Callout_Access</permissionSets>
+    <permissionSets>Pegasus_RSM</permissionSets>
+    <permissionSets>Quote_PDF_Generation</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>

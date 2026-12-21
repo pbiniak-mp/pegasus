@@ -122,6 +122,7 @@
         <logoVersion>1</logoVersion>
         <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
     </brand>
+    <description>Single Lightning app for all Pegasus users (admins, designers, RSMs). The home page depends on the profile: Pegasus RSM gets RSM_Home, everyone else the standard home page. Visible tabs depend on tab settings in profiles and permission sets.</description>
     <formFactors>Small</formFactors>
     <formFactors>Large</formFactors>
     <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
@@ -130,11 +131,20 @@
     <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
     <label>Pegasus Solar</label>
     <navType>Standard</navType>
+    <profileActionOverrides>
+        <actionName>Tab</actionName>
+        <content>RSM_Home</content>
+        <formFactor>Large</formFactor>
+        <pageOrSobjectType>standard-home</pageOrSobjectType>
+        <type>Flexipage</type>
+        <profile>Pegasus RSM</profile>
+    </profileActionOverrides>
     <tabs>standard-home</tabs>
     <tabs>standard-Lead</tabs>
     <tabs>standard-Account</tabs>
     <tabs>standard-Contact</tabs>
     <tabs>standard-Task</tabs>
+    <tabs>standard-Event</tabs>
     <tabs>standard-Opportunity</tabs>
     <tabs>standard-Quote</tabs>
     <tabs>Design_Revision__c</tabs>

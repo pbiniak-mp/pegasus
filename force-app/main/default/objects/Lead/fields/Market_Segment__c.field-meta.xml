@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Market_Segment__c</fullName>
+    <description>Residential or Commercial (C&amp;I) lead. Filled by Glide (from the product line) or by the RSM. On conversion the value is added to Account.Market_Segment__c (LeadService), never removing segments the account already has. Used for lead assignment and reporting.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Is this a residential or a commercial (C&amp;I) lead?</inlineHelpText>
+    <label>Market Segment</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Residential</fullName>
+                <default>false</default>
+                <label>Residential</label>
+            </value>
+            <value>
+                <fullName>Commercial (C&amp;I)</fullName>
+                <default>false</default>
+                <label>Commercial (C&amp;I)</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
