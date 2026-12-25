@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Pipedrive_Owner__c</fullName>
+    <description>Owner or author of this record in Pipedrive (name and email). Used to reassign records once the Salesforce users exist.</description>
+    <label>Pipedrive Owner</label>
+    <length>200</length>
+    <required>false</required>
+    <type>Text</type>
+</CustomField>
